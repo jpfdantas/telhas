@@ -8,6 +8,8 @@ import {
     findOverflowTargetWorkspace,
     getAdjacentWindowId,
     reconcileWorkspaceSlots,
+    resolveCrossWorkspaceFocusTarget,
+    resolveDirectionalSwap,
     resolveInsertAnchor,
     shouldSwapOnDragEnd,
     swapSlots,
@@ -219,6 +221,89 @@ export function runTilerTests({assert, assertEqual}) {
     assertEqual(getAdjacentWindowId([10, 20], 10, 'right'), 20, 'focus right selects second slot');
     assertEqual(getAdjacentWindowId([10, 20], 20, 'left'), 10, 'focus left selects first slot');
     assertEqual(getAdjacentWindowId([10, 20], 10, 'left'), null, 'focus left at left edge returns null');
+    cases += 1;
+
+    // Cross-workspace focus navigation
+    const wsStrip = [[1, 2], [3, 4], []];
+    assertEqual(
+        JSON.stringify(resolveCrossWorkspaceFocusTarget({workspaces: wsStrip, currentWsIndex: 0, focusedId: 1, direction: 'right'})),
+        '{"wsIndex":0,"windowId":2,"crossWorkspace":false}',
+        'focus right inside workspace 1 moves to right slot'
+    );
+    assertEqual(
+        JSON.stringify(resolveCrossWorkspaceFocusTarget({workspaces: wsStrip, currentWsIndex: 0, focusedId: 2, direction: 'right'})),
+        '{"wsIndex":1,"windowId":3,"crossWorkspace":true}',
+        'focus right from right slot of workspace 1 moves to left slot of workspace 2'
+    );
+    assertEqual(
+        JSON.stringify(resolveCrossWorkspaceFocusTarget({workspaces: wsStrip, currentWsIndex: 1, focusedId: 3, direction: 'left'})),
+        '{"wsIndex":0,"windowId":2,"crossWorkspace":true}',
+        'focus left from left slot of workspace 2 moves to right slot of workspace 1'
+    );
+    assertEqual(
+        resolveCrossWorkspaceFocusTarget({workspaces: wsStrip, currentWsIndex: 1, focusedId: 4, direction: 'right'}),
+        null,
+        'focus right at last occupied window ignores trailing empty workspace'
+    );
+    assertEqual(
+        resolveCrossWorkspaceFocusTarget({workspaces: wsStrip, currentWsIndex: 0, focusedId: 1, direction: 'left'}),
+        null,
+        'focus left at first window returns null'
+    );
+    assertEqual(
+        JSON.stringify(resolveCrossWorkspaceFocusTarget({workspaces: [[1, 2], [], [5, 6]], currentWsIndex: 0, focusedId: 2, direction: 'right'})),
+        '{"wsIndex":2,"windowId":5,"crossWorkspace":true}',
+        'focus right skips empty middle workspace to next occupied workspace'
+    );
+    assertEqual(
+        JSON.stringify(resolveCrossWorkspaceFocusTarget({workspaces: wsStrip, currentWsIndex: 2, focusedId: null, direction: 'left'})),
+        '{"wsIndex":1,"windowId":4,"crossWorkspace":true}',
+        'focus left from empty workspace focuses rightmost window of previous workspace'
+    );
+    cases += 1;
+
+    // Directional swap within and across workspaces
+    const intraSwap = resolveDirectionalSwap({
+        workspaces: [[1, 2], [3, 4]],
+        currentWsIndex: 0,
+        focusedId: 1,
+        direction: 'right',
+    });
+    assertEqual(intraSwap.crossWorkspace, false, 'swapping left window right stays in workspace 1');
+    assertEqual(JSON.stringify(intraSwap.sourceSlots), '[2,1]', 'intra-workspace swap reverses pair');
+
+    const crossSwapRight = resolveDirectionalSwap({
+        workspaces: [[1, 2], [3, 4]],
+        currentWsIndex: 0,
+        focusedId: 2,
+        direction: 'right',
+    });
+    assertEqual(crossSwapRight.crossWorkspace, true, 'swapping right window of workspace 1 right crosses to workspace 2');
+    assertEqual(JSON.stringify(crossSwapRight.sourceSlots), '[1,3]', 'left slot of workspace 2 moves to right slot of workspace 1');
+    assertEqual(JSON.stringify(crossSwapRight.targetSlots), '[2,4]', 'right slot of workspace 1 moves to left slot of workspace 2');
+    assertEqual(crossSwapRight.movedWindowId, 2, 'movedWindowId tracks focused window 2');
+    assertEqual(crossSwapRight.displacedWindowId, 3, 'displacedWindowId tracks neighbor window 3');
+
+    const crossSwapLeft = resolveDirectionalSwap({
+        workspaces: [[1, 3], [2, 4]],
+        currentWsIndex: 1,
+        focusedId: 2,
+        direction: 'left',
+    });
+    assertEqual(crossSwapLeft.crossWorkspace, true, 'swapping left window of workspace 2 left crosses back to workspace 1');
+    assertEqual(JSON.stringify(crossSwapLeft.targetSlots), '[1,2]', 'restores window 2 to right slot of workspace 1');
+    assertEqual(JSON.stringify(crossSwapLeft.sourceSlots), '[3,4]', 'restores window 3 to left slot of workspace 2');
+
+    assertEqual(
+        resolveDirectionalSwap({workspaces: [[1, 2], []], currentWsIndex: 0, focusedId: 2, direction: 'right'}),
+        null,
+        'swap right at last occupied window does not swap into empty trailing workspace'
+    );
+    assertEqual(
+        resolveDirectionalSwap({workspaces: [[1, 2], [3, 4]], currentWsIndex: 0, focusedId: 1, direction: 'left'}),
+        null,
+        'swap left at very first slot returns null'
+    );
     cases += 1;
 
     assert(

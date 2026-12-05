@@ -17,8 +17,8 @@ Gestor de janelas minimalista para **GNOME Shell 51** (`GJS 1.90` ESM) com prefe
 
 | Ação | Atalho |
 | :--- | :--- |
-| Focar janela esquerda / direita | `Super + Left` / `Super + H` e `Super + Right` / `Super + L` |
-| Trocar posição (Esquerda ↔ Direita) | `Super + Shift + Left` / `H` e `Super + Shift + Right` / `L` |
+| Focar janela esquerda / direita (atravessa workspaces) | `Super + Left` / `Super + H` e `Super + Right` / `Super + L` |
+| Trocar posição esquerda / direita (atravessa workspaces) | `Super + Shift + Left` / `H` e `Super + Shift + Right` / `L` |
 | Navegar entre Workspaces Horizontais | `Super + Ctrl + Left` / `H` e `Super + Ctrl + Right` / `L` |
 | Mover janela para Workspace Esquerda / Direita | `Super + Ctrl + Shift + Left` / `H` e `Super + Ctrl + Shift + Right` / `L` |
 | Alternar Monocle (100% ↔ 50/50) | `Super + M` |

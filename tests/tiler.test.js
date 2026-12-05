@@ -294,10 +294,66 @@ export function runTilerTests({assert, assertEqual}) {
     assertEqual(JSON.stringify(crossSwapLeft.targetSlots), '[1,2]', 'restores window 2 to right slot of workspace 1');
     assertEqual(JSON.stringify(crossSwapLeft.sourceSlots), '[3,4]', 'restores window 3 to left slot of workspace 2');
 
+    const moveIntoEmptyRight = resolveDirectionalSwap({
+        workspaces: [[1, 2], []],
+        currentWsIndex: 0,
+        focusedId: 2,
+        direction: 'right',
+    });
+    assertEqual(moveIntoEmptyRight.crossWorkspace, true, 'moving right into empty next workspace crosses workspaces');
+    assertEqual(moveIntoEmptyRight.needsAppend, false, 'uses existing empty workspace without appending');
+    assertEqual(JSON.stringify(moveIntoEmptyRight.sourceSlots), '[1]', 'leaves window 1 in source workspace');
+    assertEqual(JSON.stringify(moveIntoEmptyRight.targetSlots), '[2]', 'places window 2 in empty next workspace');
+    assertEqual(moveIntoEmptyRight.displacedWindowId, null, 'no displaced window when target workspace is empty');
+
+    const appendOnMoveRight = resolveDirectionalSwap({
+        workspaces: [[1, 2]],
+        currentWsIndex: 0,
+        focusedId: 2,
+        direction: 'right',
+    });
+    assertEqual(appendOnMoveRight.crossWorkspace, true, 'moving right from 2-window last workspace appends workspace');
+    assertEqual(appendOnMoveRight.needsAppend, true, 'requests workspace append when none exists');
+    assertEqual(JSON.stringify(appendOnMoveRight.sourceSlots), '[1]', 'keeps left window in source workspace');
+    assertEqual(JSON.stringify(appendOnMoveRight.targetSlots), '[2]', 'moves right window to new workspace');
+
+    const moveIntoEmptyLeft = resolveDirectionalSwap({
+        workspaces: [[], [2, 3]],
+        currentWsIndex: 1,
+        focusedId: 2,
+        direction: 'left',
+    });
+    assertEqual(moveIntoEmptyLeft.crossWorkspace, true, 'moving left into empty previous workspace crosses workspaces');
+    assertEqual(JSON.stringify(moveIntoEmptyLeft.sourceSlots), '[3]', 'leaves window 3 in workspace 2');
+    assertEqual(JSON.stringify(moveIntoEmptyLeft.targetSlots), '[2]', 'places window 2 in empty workspace 1');
+    assertEqual(moveIntoEmptyLeft.displacedWindowId, null, 'no displaced window when previous workspace is empty');
+
+    const returnLeftToHalfFull = resolveDirectionalSwap({
+        workspaces: [[1], [2]],
+        currentWsIndex: 1,
+        focusedId: 2,
+        direction: 'left',
+    });
+    assertEqual(returnLeftToHalfFull.crossWorkspace, true, 'returning left into workspace with 1 window crosses workspaces');
+    assertEqual(JSON.stringify(returnLeftToHalfFull.sourceSlots), '[]', 'leaves workspace 2 empty after returning');
+    assertEqual(JSON.stringify(returnLeftToHalfFull.targetSlots), '[1,2]', 'appends returned window on the right side of workspace 1');
+    assertEqual(returnLeftToHalfFull.displacedWindowId, null, 'does not displace existing window when workspace 1 has room');
+
+    const moveRightToHalfFull = resolveDirectionalSwap({
+        workspaces: [[1, 2], [3]],
+        currentWsIndex: 0,
+        focusedId: 2,
+        direction: 'right',
+    });
+    assertEqual(moveRightToHalfFull.crossWorkspace, true, 'moving right into workspace with 1 window crosses workspaces');
+    assertEqual(JSON.stringify(moveRightToHalfFull.sourceSlots), '[1]', 'leaves window 1 in workspace 1');
+    assertEqual(JSON.stringify(moveRightToHalfFull.targetSlots), '[2,3]', 'places arriving window on the left side of workspace 2');
+    assertEqual(moveRightToHalfFull.displacedWindowId, null, 'does not displace window 3 when workspace 2 has room');
+
     assertEqual(
-        resolveDirectionalSwap({workspaces: [[1, 2], []], currentWsIndex: 0, focusedId: 2, direction: 'right'}),
+        resolveDirectionalSwap({workspaces: [[1]], currentWsIndex: 0, focusedId: 1, direction: 'right'}),
         null,
-        'swap right at last occupied window does not swap into empty trailing workspace'
+        'lone window in final workspace does not append endless empty workspaces'
     );
     assertEqual(
         resolveDirectionalSwap({workspaces: [[1, 2], [3, 4]], currentWsIndex: 0, focusedId: 1, direction: 'left'}),

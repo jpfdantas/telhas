@@ -1,0 +1,18 @@
+{
+  "name": "telhas-gnome-extension",
+  "version": "51.0.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "description": "Telhas: 2-window horizontal tiling manager for GNOME Shell 51 / GTK 4.24 / Libadwaita 1.10",
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "gjs -m tests/run-tests.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "eslint": "^9.15.0",
+    "globals": "^15.12.0"
+  }
+}

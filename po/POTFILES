@@ -1,0 +1,9 @@
+extension.js
+prefs.js
+lib/tiler.js
+lib/windowFilter.js
+lib/keybindingConflicts.js
+lib/keybindings.js
+lib/focusBorder.js
+lib/coordinator.js
+schemas/org.gnome.shell.extensions.telhas.gschema.xml

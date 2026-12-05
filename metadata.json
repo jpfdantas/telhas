@@ -1,0 +1,12 @@
+{
+  "uuid": "telhas@jpfdantas.dev.br",
+  "name": "Telhas",
+  "description": "Gestor de janelas minimalista para GNOME Shell 51: 1 janela em tela cheia ou 2 lado a lado por workspace horizontal, com atalhos estilo COSMIC.",
+  "shell-version": [
+    "51"
+  ],
+  "version-name": "51.0.0",
+  "version": 1,
+  "settings-schema": "org.gnome.shell.extensions.telhas",
+  "gettext-domain": "telhas@jpfdantas.dev.br"
+}

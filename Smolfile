@@ -1,0 +1,17 @@
+cpus = 4
+env = ["TZ=UTC", "GSETTINGS_BACKEND=memory"]
+image = "localhost/telhas-dev:latest"
+memory = 4096
+net = true
+net_backend = "virtio-net"
+storage = 20
+volumes = [".:/workspace"]
+workdir = "/workspace"
+
+[network]
+allow_hosts = [
+    "registry.npmjs.org",
+    "registry.fedoraproject.org",
+    "dl.fedoraproject.org",
+    "mirrors.fedoraproject.org",
+]

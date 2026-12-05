@@ -1,0 +1,8 @@
+node_modules/
+dist/
+locale/
+*.shell-extension.zip
+schemas/gschemas.compiled
+*.mo
+.smolvm-state/
+*.log

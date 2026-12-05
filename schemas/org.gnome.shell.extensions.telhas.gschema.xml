@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="telhas@jpfdantas.dev.br">
+  <schema id="org.gnome.shell.extensions.telhas" path="/org/gnome/shell/extensions/telhas/">
+    <key name="tiling-enabled" type="b">
+      <default>true</default>
+      <summary>Enable automatic 2-window tiling</summary>
+      <description>Automatically arrange up to two windows side-by-side horizontally per workspace.</description>
+    </key>
+    <key name="show-panel-indicator" type="b">
+      <default>true</default>
+      <summary>Show panel indicator</summary>
+      <description>Display the Telhas status icon in the top panel system area.</description>
+    </key>
+    <key name="show-focus-border" type="b">
+      <default>true</default>
+      <summary>Show accent-colored focus border</summary>
+      <description>Draw a border using the system accent color around the currently focused window.</description>
+    </key>
+    <key name="overflow-to-next-workspace" type="b">
+      <default>true</default>
+      <summary>Overflow third window to next workspace</summary>
+      <description>Automatically move a third eligible window to the next workspace with an open slot.</description>
+    </key>
+    <key name="window-gap" type="i">
+      <range min="0" max="32"/>
+      <default>6</default>
+      <summary>Window gap in pixels</summary>
+      <description>Spacing in pixels around tiled windows.</description>
+    </key>
+    <key name="backed-up-keybindings" type="s">
+      <default>''</default>
+      <summary>Backed up GNOME keybindings</summary>
+      <description>Internal JSON backup of overridden GNOME keybindings restored on disable.</description>
+    </key>
+
+    <key name="focus-left" type="as">
+      <default>['&lt;Super&gt;Left', '&lt;Super&gt;h']</default>
+      <summary>Focus left window</summary>
+    </key>
+    <key name="focus-right" type="as">
+      <default>['&lt;Super&gt;Right', '&lt;Super&gt;l']</default>
+      <summary>Focus right window</summary>
+    </key>
+    <key name="swap-left" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;Left', '&lt;Super&gt;&lt;Shift&gt;h']</default>
+      <summary>Swap focused window left</summary>
+    </key>
+    <key name="swap-right" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;Right', '&lt;Super&gt;&lt;Shift&gt;l']</default>
+      <summary>Swap focused window right</summary>
+    </key>
+    <key name="switch-workspace-left" type="as">
+      <default>['&lt;Super&gt;&lt;Control&gt;Left', '&lt;Super&gt;&lt;Control&gt;h']</default>
+      <summary>Switch to workspace on the left</summary>
+    </key>
+    <key name="switch-workspace-right" type="as">
+      <default>['&lt;Super&gt;&lt;Control&gt;Right', '&lt;Super&gt;&lt;Control&gt;l']</default>
+      <summary>Switch to workspace on the right</summary>
+    </key>
+    <key name="move-window-workspace-left" type="as">
+      <default>['&lt;Super&gt;&lt;Control&gt;&lt;Shift&gt;Left', '&lt;Super&gt;&lt;Control&gt;&lt;Shift&gt;h']</default>
+      <summary>Move focused window to workspace on the left</summary>
+    </key>
+    <key name="move-window-workspace-right" type="as">
+      <default>['&lt;Super&gt;&lt;Control&gt;&lt;Shift&gt;Right', '&lt;Super&gt;&lt;Control&gt;&lt;Shift&gt;l']</default>
+      <summary>Move focused window to workspace on the right</summary>
+    </key>
+    <key name="toggle-monocle" type="as">
+      <default>['&lt;Super&gt;m']</default>
+      <summary>Toggle fullscreen monocle for focused window</summary>
+    </key>
+    <key name="close-window" type="as">
+      <default>['&lt;Super&gt;q']</default>
+      <summary>Close focused window</summary>
+    </key>
+    <key name="toggle-tiling" type="as">
+      <default>['&lt;Super&gt;y']</default>
+      <summary>Toggle automatic tiling</summary>
+    </key>
+    <key name="toggle-floating" type="as">
+      <default>['&lt;Super&gt;g']</default>
+      <summary>Toggle floating mode for focused window</summary>
+    </key>
+  </schema>
+</schemalist>

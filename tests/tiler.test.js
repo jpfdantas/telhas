@@ -1,0 +1,117 @@
+import {
+    MAX_WINDOW_GAP,
+    MIN_WINDOW_GAP,
+    clampWindowGap,
+    computeBookRects,
+    computeFocusBorderRect,
+    findOverflowTargetWorkspace,
+    getAdjacentWindowId,
+    reconcileWorkspaceSlots,
+    shouldSwapOnDragEnd,
+    swapSlots,
+} from '../lib/tiler.js';
+
+/**
+ * Run unit tests for the 2-window horizontal book tiler engine.
+ *
+ * @param {{assert: Function, assertEqual: Function}} assertions Assertion helpers.
+ * @returns {number} Number of executed test cases.
+ */
+export function runTilerTests({assert, assertEqual}) {
+    let cases = 0;
+
+    assertEqual(clampWindowGap(-5), MIN_WINDOW_GAP, 'clampWindowGap clamps below 0');
+    assertEqual(clampWindowGap(99), MAX_WINDOW_GAP, 'clampWindowGap clamps above max');
+    cases += 1;
+
+    const workArea = {x: 0, y: 32, width: 1921, height: 1048};
+
+    const single = computeBookRects({workArea, windowCount: 1, gap: 6});
+    assertEqual(single.length, 1, '1 window returns 1 rect');
+    assertEqual(single[0].x, 6, 'single x includes left gap');
+    assertEqual(single[0].y, 38, 'single y includes top gap');
+    assertEqual(single[0].width, 1909, 'single width subtracts left+right gap');
+    assertEqual(single[0].height, 1036, 'single height subtracts top+bottom gap');
+    cases += 1;
+
+    const pair = computeBookRects({workArea, windowCount: 2, gap: 6});
+    assertEqual(pair.length, 2, '2 windows return 2 rects');
+    assertEqual(pair[0].width + pair[1].width, 1921 - 18, 'odd width distributes without losing a pixel');
+    assertEqual(pair[1].x, pair[0].x + pair[0].width + 6, 'right window starts after middle gap');
+    cases += 1;
+
+    const monocle = computeBookRects({workArea, windowCount: 2, gap: 6, monocleIndex: 1});
+    assertEqual(monocle[1].width, 1909, 'monocle window expands to full work area');
+    assertEqual(monocle[0].width, pair[0].width, 'background window preserves half width');
+    cases += 1;
+
+    const reconciled = reconcileWorkspaceSlots({
+        currentSlots: [20, 10, 99],
+        eligibleIds: [10, 20, 30],
+    });
+    assertEqual(JSON.stringify(reconciled.kept), '[20,10]', 'keeps existing 2 slots in order');
+    assertEqual(JSON.stringify(reconciled.overflow), '[30]', '3rd window overflows');
+    cases += 1;
+
+    const nextOpen = findOverflowTargetWorkspace({
+        workspaceCounts: [2, 1, 0],
+        fromIndex: 0,
+    });
+    assertEqual(nextOpen.targetIndex, 1, 'picks next workspace with open slot');
+    assertEqual(nextOpen.needsAppend, false, 'does not append when slot exists');
+    cases += 1;
+
+    const appendNeeded = findOverflowTargetWorkspace({
+        workspaceCounts: [2, 2],
+        fromIndex: 0,
+    });
+    assertEqual(appendNeeded.targetIndex, 2, 'targets new workspace index at end');
+    assertEqual(appendNeeded.needsAppend, true, 'requests append when all subsequent workspaces are full');
+    cases += 1;
+
+    assertEqual(JSON.stringify(swapSlots([10, 20])), '[20,10]', 'swapSlots reverses pair');
+    assertEqual(getAdjacentWindowId([10, 20], 10, 'right'), 20, 'focus right selects second slot');
+    assertEqual(getAdjacentWindowId([10, 20], 20, 'left'), 10, 'focus left selects first slot');
+    assertEqual(getAdjacentWindowId([10, 20], 10, 'left'), null, 'focus left at left edge returns null');
+    cases += 1;
+
+    assert(
+        shouldSwapOnDragEnd({
+            slots: [10, 20],
+            draggedId: 10,
+            draggedCenterX: 1400,
+            workArea: {x: 0, width: 1920},
+        }),
+        'dragging left window past midpoint triggers swap'
+    );
+    assert(
+        !shouldSwapOnDragEnd({
+            slots: [10, 20],
+            draggedId: 10,
+            draggedCenterX: 500,
+            workArea: {x: 0, width: 1920},
+        }),
+        'dragging left window within left half keeps order'
+    );
+    cases += 1;
+
+    const gappedBorder = computeFocusBorderRect({
+        frameRect: {x: 6, y: 38, width: 950, height: 1036},
+        workArea: {x: 0, y: 32, width: 1920, height: 1048},
+        outset: 3,
+    });
+    assertEqual(gappedBorder.x, 3, 'focus border expands outward by outset when gap allows');
+    assertEqual(gappedBorder.y, 35, 'focus border expands vertically by outset when gap allows');
+    assertEqual(gappedBorder.width, 956, 'focus border adds 2x outset width');
+
+    const zeroGapBorder = computeFocusBorderRect({
+        frameRect: {x: 0, y: 32, width: 1920, height: 1048},
+        workArea: {x: 0, y: 32, width: 1920, height: 1048},
+        outset: 3,
+    });
+    assertEqual(zeroGapBorder.x, 0, 'zero-gap focus border clamps x inside workArea');
+    assertEqual(zeroGapBorder.width, 1920, 'zero-gap focus border clamps width inside workArea');
+    cases += 1;
+
+    return cases;
+}

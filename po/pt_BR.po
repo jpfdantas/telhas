@@ -1,0 +1,87 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: telhas@jpfdantas.dev.br\n"
+"POT-Creation-Date: 2026-12-05 15:20-0300\n"
+"PO-Revision-Date: 2026-12-05 15:20-0300\n"
+"Last-Translator: João Paulo <jpfdantas.dev.br@gmail.com>\n"
+"Language-Team: Portuguese (Brazil)\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: extension.js:24
+msgid "Telhas"
+msgstr "Telhas"
+
+#: extension.js:49
+msgid "2-Window Tiling · Active"
+msgstr "2 janelas · Ativo"
+
+#: extension.js:50
+msgid "Paused"
+msgstr "Pausado"
+
+#: prefs.js:27
+msgid "General"
+msgstr "Geral"
+
+#: prefs.js:34
+msgid "Tiling Behavior"
+msgstr "Comportamento"
+
+#: prefs.js:35
+msgid "Minimal 2-window horizontal layout per workspace."
+msgstr "Layout horizontal com no máximo 2 janelas por workspace."
+
+#: prefs.js:40
+msgid "Enable Auto-Tiling"
+msgstr "Ativar Auto-Tiling"
+
+#: prefs.js:41
+msgid "Automatically tile 1 window full-area or 2 windows side-by-side."
+msgstr "Organiza automaticamente 1 janela em tela cheia ou 2 lado a lado."
+
+#: prefs.js:52
+msgid "Overflow 3rd Window to Next Workspace"
+msgstr "Mover 3ª janela para o próximo workspace"
+
+#: prefs.js:53
+msgid "Keeps at most two tiled windows per workspace using horizontal workspaces."
+msgstr "Mantém no máximo duas janelas organizadas por workspace horizontal."
+
+#: prefs.js:64
+msgid "Show Panel Indicator"
+msgstr "Mostrar indicador no painel"
+
+#: prefs.js:65
+msgid "Display the Telhas status icon in the top panel."
+msgstr "Exibe o ícone de status do Telhas no painel superior."
+
+#: prefs.js:76
+msgid "Appearance"
+msgstr "Aparência"
+
+#: prefs.js:81
+msgid "Highlight Focused Window"
+msgstr "Destacar janela em foco"
+
+#: prefs.js:82
+msgid "Draw a border around the focused window using the system accent color."
+msgstr "Exibe uma borda ao redor da janela em foco usando a cor de destaque do sistema."
+
+#: prefs.js:93
+msgid "Window Gap (px)"
+msgstr "Espaçamento entre janelas (px)"
+
+#: prefs.js:94
+msgid "Spacing around tiled windows (0 to 32 px)."
+msgstr "Espaçamento ao redor das janelas (0 a 32 px)."
+
+#: prefs.js:106
+msgid "Keyboard Shortcuts (COSMIC)"
+msgstr "Atalhos de Teclado (COSMIC)"
+
+#: prefs.js:107
+msgid "Active automatically while tiling is enabled."
+msgstr "Ativos automaticamente enquanto o tiling estiver ligado."

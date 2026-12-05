@@ -1,0 +1,10 @@
+/* Telhas GNOME Shell 51 stylesheet */
+.telhas-indicator-paused {
+    opacity: 0.55;
+}
+
+.telhas-focus-border {
+    border: 6px solid -st-accent-color;
+    border-radius: 15px;
+    background-color: transparent;
+}

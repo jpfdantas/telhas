@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+
+  <path d="M1 3 Q4.5 0.5 8 3 V14 Q4.5 11.5 1 14 Z" fill="#C85A32" />
+
+  <path d="M6.5 2.2 Q7.2 2.5 8 3 V14 Q7.2 13.5 6.5 13.2 Z" fill="#9E3F1D" />
+
+
+  <path d="M8 3 Q11.5 0.5 15 3 V14 Q11.5 11.5 8 14 Z" fill="#D96B43" />
+
+  <path d="M13.5 2.2 Q14.2 2.5 15 3 V14 Q14.2 13.5 13.5 13.2 Z" fill="#A84622" />
+
+
+  <line x1="8" y1="3" x2="8" y2="14" stroke="#7A2D12" stroke-width="1" />
+</svg>

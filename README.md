@@ -8,7 +8,7 @@ Gestor de janelas minimalista para **GNOME Shell 51** (`GJS 1.90` ESM) com prefe
 - **No máximo 2 janelas por workspace horizontal**:
   - **1 janela**: ocupa 100% da área útil (`workArea`).
   - **2 janelas**: dividem a tela horizontalmente lado a lado (`50% | 50%`).
-  - **3ª janela**: transborda automaticamente para o próximo workspace horizontal livre (ou cria um novo workspace ao final).
+  - **Nova janela (estilo Niri)**: é inserida imediatamente à direita da janela focada; caso o workspace já tenha 2 janelas, as janelas seguintes são deslocadas uma posição para a direita através dos próximos workspaces horizontais (criando um novo workspace ao final quando necessário).
 - **Ênfase de foco nativa**: borda de `6px` com a cor de destaque do sistema (`-st-accent-color`).
 - **Acesso Rápido**: toggle para ativar/pausar o tiling e indicador simbólico no painel superior.
 - **Restauração limpa**: atalhos conflitantes do GNOME (`<Super>Left/Right`, `<Super>h`, `<Super>l`, `<Super><Shift>Left/Right`, `<Super>m`) são salvos em GSettings ao ativar e restaurados integralmente ao pausar ou desativar a extensão.

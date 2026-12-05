@@ -1,12 +1,14 @@
 import {
     MAX_WINDOW_GAP,
     MIN_WINDOW_GAP,
+    cascadeWorkspaceOverflow,
     clampWindowGap,
     computeBookRects,
     computeFocusBorderRect,
     findOverflowTargetWorkspace,
     getAdjacentWindowId,
     reconcileWorkspaceSlots,
+    resolveInsertAnchor,
     shouldSwapOnDragEnd,
     swapSlots,
 } from '../lib/tiler.js';
@@ -51,6 +53,150 @@ export function runTilerTests({assert, assertEqual}) {
     });
     assertEqual(JSON.stringify(reconciled.kept), '[20,10]', 'keeps existing 2 slots in order');
     assertEqual(JSON.stringify(reconciled.overflow), '[30]', '3rd window overflows');
+    cases += 1;
+
+    const insertedMiddle = reconcileWorkspaceSlots({
+        currentSlots: [1, 2],
+        eligibleIds: [1, 2, 5],
+        insertAfter: new Map([[5, 1]]),
+    });
+    assertEqual(JSON.stringify(insertedMiddle.kept), '[1,5]', 'inserts new window immediately right of left slot');
+    assertEqual(JSON.stringify(insertedMiddle.overflow), '[2]', 'pushes right slot to overflow');
+
+    const insertedMultiple = reconcileWorkspaceSlots({
+        currentSlots: [1, 2],
+        eligibleIds: [1, 2, 5, 6],
+        insertAfter: new Map([[5, 1], [6, 1]]),
+    });
+    assertEqual(JSON.stringify(insertedMultiple.kept), '[1,5]', 'first inserted window sits right of anchor');
+    assertEqual(JSON.stringify(insertedMultiple.overflow), '[6,2]', 'second inserted window follows first before displaced slot');
+
+    const insertedMissingAnchor = reconcileWorkspaceSlots({
+        currentSlots: [1, 2],
+        eligibleIds: [1, 2, 5],
+        insertAfter: new Map([[5, 999]]),
+    });
+    assertEqual(JSON.stringify(insertedMissingAnchor.kept), '[1,2]', 'unknown anchor preserves existing slots');
+    assertEqual(JSON.stringify(insertedMissingAnchor.overflow), '[5]', 'unknown anchor falls back to appending');
+    cases += 1;
+
+    assertEqual(
+        resolveInsertAnchor({
+            newId: 5,
+            slots: [1, 2],
+            focusedId: 2,
+            focusedInTarget: true,
+            lastFocusedId: 1,
+        }),
+        2,
+        'resolveInsertAnchor prefers active focused window in target workspace'
+    );
+    assertEqual(
+        resolveInsertAnchor({
+            newId: 5,
+            slots: [1, 2],
+            focusedId: 5,
+            focusedInTarget: true,
+            lastFocusedId: 2,
+        }),
+        2,
+        'resolveInsertAnchor falls back to lastFocusedId when new window already took focus'
+    );
+    assertEqual(
+        resolveInsertAnchor({
+            newId: 6,
+            slots: [1, 2],
+            focusedId: 5,
+            focusedInTarget: true,
+            pendingIds: new Map([[5, 2]]),
+            lastFocusedId: 2,
+        }),
+        5,
+        'resolveInsertAnchor chains onto pending new window when it already has focus'
+    );
+    assertEqual(
+        resolveInsertAnchor({
+            newId: 5,
+            slots: [1, 2],
+            focusedId: 99,
+            focusedInTarget: false,
+            lastFocusedId: 1,
+        }),
+        1,
+        'resolveInsertAnchor uses lastFocusedId when focus is on another workspace or floating'
+    );
+    cases += 1;
+
+    // Niri-like cascade: [1, 2] | [3, 4], focus on 2, new 5 -> [1, 2] | [5, 3] | [4]
+    const niriRightSlot = cascadeWorkspaceOverflow({
+        workspaces: [
+            {currentSlots: [1, 2], eligibleIds: [1, 2, 5]},
+            {currentSlots: [3, 4], eligibleIds: [3, 4]},
+        ],
+        insertAfter: new Map([[5, 2]]),
+    });
+    assertEqual(JSON.stringify(niriRightSlot.slots), '[[1,2],[5,3],[4]]', 'inserts at position 3 and shifts 3 and 4 right');
+    assertEqual(
+        JSON.stringify(niriRightSlot.moves),
+        '[{"id":5,"fromIndex":0,"toIndex":1,"needsAppend":false},{"id":4,"fromIndex":1,"toIndex":2,"needsAppend":true}]',
+        'moves 5 to workspace 2 and 4 to appended workspace 3'
+    );
+    cases += 1;
+
+    // Focus on left slot 1: [1, 2] | [3, 4], new 5 -> [1, 5] | [2, 3] | [4]
+    const niriLeftSlot = cascadeWorkspaceOverflow({
+        workspaces: [
+            {currentSlots: [1, 2], eligibleIds: [1, 2, 5]},
+            {currentSlots: [3, 4], eligibleIds: [3, 4]},
+        ],
+        insertAfter: new Map([[5, 1]]),
+    });
+    assertEqual(JSON.stringify(niriLeftSlot.slots), '[[1,5],[2,3],[4]]', 'inserts at position 2 and shifts 2, 3, 4 right');
+    assertEqual(
+        JSON.stringify(niriLeftSlot.moves),
+        '[{"id":2,"fromIndex":0,"toIndex":1,"needsAppend":false},{"id":4,"fromIndex":1,"toIndex":2,"needsAppend":true}]',
+        'moves displaced 2 to workspace 2 and 4 to workspace 3'
+    );
+    cases += 1;
+
+    // Cascade stops when next workspace has an open slot
+    const cascadeStopsAtOpenSlot = cascadeWorkspaceOverflow({
+        workspaces: [
+            {currentSlots: [1, 2], eligibleIds: [1, 2, 7]},
+            {currentSlots: [3], eligibleIds: [3]},
+            {currentSlots: [5, 6], eligibleIds: [5, 6]},
+        ],
+        insertAfter: new Map([[7, 2]]),
+    });
+    assertEqual(JSON.stringify(cascadeStopsAtOpenSlot.slots), '[[1,2],[7,3],[5,6]]', 'stops shifting when next workspace absorbs overflow');
+    assertEqual(
+        JSON.stringify(cascadeStopsAtOpenSlot.moves),
+        '[{"id":7,"fromIndex":0,"toIndex":1,"needsAppend":false}]',
+        'only moves new window into workspace 2'
+    );
+
+    // No cascade when active workspace already has room
+    const noOverflowNeeded = cascadeWorkspaceOverflow({
+        workspaces: [
+            {currentSlots: [1], eligibleIds: [1, 5]},
+            {currentSlots: [3, 4], eligibleIds: [3, 4]},
+        ],
+        insertAfter: new Map([[5, 1]]),
+    });
+    assertEqual(JSON.stringify(noOverflowNeeded.slots), '[[1,5],[3,4]]', 'fills open slot without touching subsequent workspaces');
+    assertEqual(noOverflowNeeded.moves.length, 0, 'produces no workspace moves when active workspace has room');
+
+    // Multiple simultaneous insertions preserve origin indices across multi-workspace cascade
+    const multiInsert = cascadeWorkspaceOverflow({
+        workspaces: [
+            {currentSlots: [1, 2], eligibleIds: [1, 2, 5, 6, 7]},
+            {currentSlots: [3, 4], eligibleIds: [3, 4]},
+        ],
+        insertAfter: new Map([[5, 2], [6, 5], [7, 6]]),
+    });
+    assertEqual(JSON.stringify(multiInsert.slots), '[[1,2],[5,6],[7,3],[4]]', 'cascades multiple simultaneous insertions cleanly');
+    assertEqual(multiInsert.moves.find(m => m.id === 7).fromIndex, 0, 'tracks original workspace index for multi-hop overflow');
+    assertEqual(multiInsert.moves.find(m => m.id === 3).fromIndex, 1, 'tracks original workspace index for displaced existing window');
     cases += 1;
 
     const nextOpen = findOverflowTargetWorkspace({
